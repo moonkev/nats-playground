@@ -1,0 +1,349 @@
+services:
+  nats:
+    image: nats:2.10
+    command: ["-js"]
+    ports:
+      - "4222:4222"
+
+  subscriber:
+    build:
+      context: .
+      dockerfile: pubsub/Containerfile
+    depends_on:
+      - nats
+    command:
+      - subscribe
+      - -url
+      - nats://nats:4222
+      - -subject
+      - demo.events
+
+  replier:
+    build:
+      context: .
+      dockerfile: requestreply/Containerfile
+    depends_on:
+      - nats
+    command:
+      - reply
+      - -url
+      - nats://nats:4222
+      - -subject
+      - demo.requests
+      - -reply
+      - pong
+
+  pull-worker-1:
+    build:
+      context: .
+      dockerfile: pullconsumer/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-2:
+    build:
+      context: .
+      dockerfile: pullconsumer/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-3:
+    build:
+      context: .
+      dockerfile: pullconsumer/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-4:
+    build:
+      context: .
+      dockerfile: pullconsumer/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-5:
+    build:
+      context: .
+      dockerfile: pullconsumer/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-py-1:
+    build:
+      context: .
+      dockerfile: pullconsumer-py/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - --url
+      - nats://nats:4222
+      - --stream
+      - PULL_DEMO
+      - --subject
+      - demo.pull.requests
+      - --durable
+      - pull-workers
+      - --batch
+      - "1"
+      - --wait
+      - "5.0"
+
+  pull-worker-py-2:
+    build:
+      context: .
+      dockerfile: pullconsumer-py/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - --url
+      - nats://nats:4222
+      - --stream
+      - PULL_DEMO
+      - --subject
+      - demo.pull.requests
+      - --durable
+      - pull-workers
+      - --batch
+      - "1"
+      - --wait
+      - "5.0"
+
+  pull-worker-py-3:
+    build:
+      context: .
+      dockerfile: pullconsumer-py/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - --url
+      - nats://nats:4222
+      - --stream
+      - PULL_DEMO
+      - --subject
+      - demo.pull.requests
+      - --durable
+      - pull-workers
+      - --batch
+      - "1"
+      - --wait
+      - "5.0"
+
+  pull-worker-py-4:
+    build:
+      context: .
+      dockerfile: pullconsumer-py/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - --url
+      - nats://nats:4222
+      - --stream
+      - PULL_DEMO
+      - --subject
+      - demo.pull.requests
+      - --durable
+      - pull-workers
+      - --batch
+      - "1"
+      - --wait
+      - "5.0"
+
+  pull-worker-py-5:
+    build:
+      context: .
+      dockerfile: pullconsumer-py/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - --url
+      - nats://nats:4222
+      - --stream
+      - PULL_DEMO
+      - --subject
+      - demo.pull.requests
+      - --durable
+      - pull-workers
+      - --batch
+      - "1"
+      - --wait
+      - "5.0"
+
+  pull-worker-java-1:
+    build:
+      context: .
+      dockerfile: pullconsumer-java/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-java-2:
+    build:
+      context: .
+      dockerfile: pullconsumer-java/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-java-3:
+    build:
+      context: .
+      dockerfile: pullconsumer-java/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-java-4:
+    build:
+      context: .
+      dockerfile: pullconsumer-java/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s
+
+  pull-worker-java-5:
+    build:
+      context: .
+      dockerfile: pullconsumer-java/Containerfile
+    depends_on:
+      - nats
+    command:
+      - pull
+      - -url
+      - nats://nats:4222
+      - -stream
+      - PULL_DEMO
+      - -subject
+      - demo.pull.requests
+      - -durable
+      - pull-workers
+      - -batch
+      - "1"
+      - -wait
+      - 5s

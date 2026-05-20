@@ -1,0 +1,21 @@
+FROM gradle:8.7-jdk21 AS builder
+
+WORKDIR /workspace/pullconsumer-java
+
+ENV PULLCONSUMER_JAVA_BUILD_DIR=/workspace/pullconsumer-java/build-java
+
+COPY pullconsumer-java/build.gradle pullconsumer-java/settings.gradle ./
+COPY pullconsumer-java/src ./src
+
+RUN gradle --no-daemon installDist
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /opt/pullconsumer-java
+
+COPY --from=builder /workspace/pullconsumer-java/build-java/install/pullconsumer-java ./
+
+RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /opt/pullconsumer-java
+
+USER appuser
+ENTRYPOINT ["/opt/pullconsumer-java/bin/pullconsumer-java"]

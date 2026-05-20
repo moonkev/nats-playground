@@ -1,0 +1,31 @@
+plugins {
+    id 'application'
+    id 'java'
+}
+
+group = 'io.nats.playground'
+version = '1.0.0'
+
+buildDir = file(System.getenv('PULLCONSUMER_JAVA_BUILD_DIR') ?: 'build-java')
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.nats:jnats:2.25.3'
+}
+
+application {
+    mainClass = 'io.github.moonkev.nats.playground.pullconsumer.PullConsumerApp'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

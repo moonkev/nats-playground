@@ -1,0 +1,12 @@
+bin/
+*.exe
+*.test
+*.out
+vendor/
+.history/
+.venv/
+pullconsumer-py/.venv/
+pullconsumer-py/__pycache__/
+pullconsumer-java/build/
+pullconsumer-java/build-java/
+pullconsumer-java/.gradle/

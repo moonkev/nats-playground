@@ -1,0 +1,148 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Podman Compose: Up",
+      "type": "shell",
+      "command": "podman-compose -f compose.yaml up -d --build",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Podman Compose: Down",
+      "type": "shell",
+      "command": "podman-compose -f compose.yaml down",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Podman Compose: Logs",
+      "type": "shell",
+      "command": "podman-compose -f compose.yaml logs -f",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": true }
+    },
+    {
+      "label": "Build: pubsub",
+      "type": "shell",
+      "command": "make build-pubsub",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Build: requestreply",
+      "type": "shell",
+      "command": "make build-requestreply",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Build: pullconsumer",
+      "type": "shell",
+      "command": "make build-pullconsumer",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Build: pullconsumer-java",
+      "type": "shell",
+      "command": "make build-pullconsumer-java",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Build: all",
+      "type": "shell",
+      "command": "make build",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Run: pubsub -subscribe",
+      "type": "shell",
+      "dependsOn": "Build: pubsub",
+      "command": "./bin/nats-playground subscribe -subject demo.events",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": true }
+    },
+    {
+      "label": "Run: pubsub -publish",
+      "type": "shell",
+      "dependsOn": "Build: pubsub",
+      "command": "./bin/nats-playground publish -subject demo.events -message \"hello from task\"",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Run: requestreply -request",
+      "type": "shell",
+      "dependsOn": "Build: requestreply",
+      "command": "./bin/requestreply request -subject demo.requests -message ping",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Run: requestreply -asyncrequest",
+      "type": "shell",
+      "dependsOn": "Build: requestreply",
+      "command": "./bin/requestreply asyncrequest -subject demo.requests -message ping -count 100 -timeout 5s",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": true }
+    },
+    {
+      "label": "Run: pullconsumer -pull",
+      "type": "shell",
+      "dependsOn": "Build: pullconsumer",
+      "command": "./bin/pullconsumer pull -subject demo.pull.events -stream PULL_DEMO -durable pull-workers -batch 25 -wait 2s",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": true }
+    },
+    {
+      "label": "Run: pullconsumer -publish",
+      "type": "shell",
+      "dependsOn": "Build: pullconsumer",
+      "command": "./bin/pullconsumer publish -subject demo.pull.events -stream PULL_DEMO -message pull-msg -count 100",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Setup: pullconsumer-py deps",
+      "type": "shell",
+      "command": "/bin/python3 -m venv pullconsumer-py/.venv && pullconsumer-py/.venv/bin/python -m pip install -r pullconsumer-py/requirements.txt",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Run: pullconsumer-py -pull",
+      "type": "shell",
+      "dependsOn": "Setup: pullconsumer-py deps",
+      "command": "pullconsumer-py/.venv/bin/python pullconsumer-py/main.py pull --subject demo.pull.py.events --stream PY_PULL_DEMO --durable py-pull-workers --batch 25 --wait 2",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": true }
+    },
+    {
+      "label": "Run: pullconsumer-py -publish",
+      "type": "shell",
+      "dependsOn": "Setup: pullconsumer-py deps",
+      "command": "pullconsumer-py/.venv/bin/python pullconsumer-py/main.py publish --subject demo.pull.py.events --stream PY_PULL_DEMO --message pull-msg --count 100",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Run: pullconsumer-java -pull",
+      "type": "shell",
+      "dependsOn": "Build: pullconsumer-java",
+      "command": "pullconsumer-java/build-java/install/pullconsumer-java/bin/pullconsumer-java pull -subject demo.pull.java.events -stream JAVA_PULL_DEMO -durable java-pull-workers -batch 25 -wait 2s",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": true }
+    },
+    {
+      "label": "Run: pullconsumer-java -publish",
+      "type": "shell",
+      "dependsOn": "Build: pullconsumer-java",
+      "command": "pullconsumer-java/build-java/install/pullconsumer-java/bin/pullconsumer-java publish -subject demo.pull.java.events -stream JAVA_PULL_DEMO -message pull-msg -count 100",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    }
+  ]
+}
