@@ -77,6 +77,7 @@ The pull-consumer examples in Go, Python, and Java demonstrate pull-based consum
 - **Backpressure**: Workers pull at their own pace
 - **Persistence**: Requests are stored in JetStream; if a worker crashes, another can process pending requests
 - **Sync/Async replies**: Requesters wait for responses; responders process and send replies back
+- **Quiet mode**: The publish commands support `--quiet` / `-quiet` to suppress per-response output
 
 ### Go Pull Consumer
 
@@ -89,21 +90,21 @@ make up
 Run the pull worker locally:
 
 ```bash
-go run ./pullconsumer pull -subject demo.pull.requests -stream PULL_DEMO -durable pull-workers -batch 25 -wait 2s
+go run ./pullconsumer pull -subject demo.pull.requests -stream PULL_DEMO -durable pull-workers -batch 1 -wait 5s
 ```
 
 Send requests and receive responses:
 
 ```bash
-go run ./pullconsumer publish -subject demo.pull.requests -stream PULL_DEMO -message pull-req -count 10 -timeout 5s
+go run ./pullconsumer publish --quiet -subject demo.pull.requests -stream PULL_DEMO -message pull-req -count 10 -timeout 5s
 ```
 
 Using built binaries:
 
 ```bash
 make build
-./bin/pullconsumer pull -subject demo.pull.requests -stream PULL_DEMO -durable pull-workers -batch 25 -wait 2s
-./bin/pullconsumer publish -subject demo.pull.requests -stream PULL_DEMO -message pull-req -count 10 -timeout 5s
+./bin/pullconsumer pull -subject demo.pull.requests -stream PULL_DEMO -durable pull-workers -batch 1 -wait 5s
+./bin/pullconsumer publish --quiet -subject demo.pull.requests -stream PULL_DEMO -message pull-req -count 10 -timeout 5s
 ```
 
 ### Python Pull Consumer
@@ -118,13 +119,13 @@ pullconsumer-py/.venv/bin/python -m pip install -r pullconsumer-py/requirements.
 Run the pull worker locally:
 
 ```bash
-pullconsumer-py/.venv/bin/python pullconsumer-py/main.py pull --subject demo.pull.requests --stream PULL_DEMO --durable pull-workers --batch 25 --wait 2
+pullconsumer-py/.venv/bin/python pullconsumer-py/main.py pull --subject demo.pull.requests --stream PULL_DEMO --durable pull-workers --batch 1 --wait 5.0
 ```
 
 Send requests and receive responses:
 
 ```bash
-pullconsumer-py/.venv/bin/python pullconsumer-py/main.py publish --subject demo.pull.requests --stream PULL_DEMO --message pull-req --count 10 --timeout 5
+pullconsumer-py/.venv/bin/python pullconsumer-py/main.py publish --quiet --subject demo.pull.requests --stream PULL_DEMO --message pull-req --count 10 --timeout 5
 ```
 
 You can also bring it up with compose:
@@ -146,13 +147,13 @@ make build-pullconsumer-java
 Run the pull worker locally:
 
 ```bash
-pullconsumer-java/build-java/install/pullconsumer-java/bin/pullconsumer-java pull -subject demo.pull.requests -stream PULL_DEMO -durable pull-workers -batch 25 -wait 2s
+pullconsumer-java/build-java/install/pullconsumer-java/bin/pullconsumer-java pull -subject demo.pull.requests -stream PULL_DEMO -durable pull-workers -batch 1 -wait 5s
 ```
 
 Send requests and receive responses:
 
 ```bash
-pullconsumer-java/build-java/install/pullconsumer-java/bin/pullconsumer-java publish -subject demo.pull.requests -stream PULL_DEMO -message pull-req -count 10 -timeout 5s
+pullconsumer-java/build-java/install/pullconsumer-java/bin/pullconsumer-java publish -quiet -subject demo.pull.requests -stream PULL_DEMO -message pull-req -count 10 -timeout 5s
 ```
 
 You can also bring it up with compose:
@@ -171,6 +172,8 @@ All pull workers use the same stream and durable consumer by default:
 - durable: `pull-workers`
 
 This allows multiple workers (across languages) to load-balance the same requests. Each worker processes a request, sends a response back to the requester's reply inbox, and acknowledges the message.
+
+The compose stack runs 15 pull workers in total: 5 Go, 5 Python, and 5 Java.
 
 Worker logs are tagged so you can see which implementation processed each request:
 - Go: `[go] processing request: ...`
@@ -191,7 +194,7 @@ Build and test:
 
 ```bash
 make build-pullconsumer-async
-./bin/pullconsumer-async publish -message "batch" -count 20 -timeout 10s
+./bin/pullconsumer-async publish --quiet -message "batch" -count 20 -timeout 10s
 ```
 
 The output shows that responses arrive out-of-order (since they're processed concurrently by different workers):
